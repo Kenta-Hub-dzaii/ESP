@@ -1,4 +1,3 @@
-
 repeat
     wait()
 until game:IsLoaded() and game.Players.LocalPlayer
@@ -277,12 +276,9 @@ game:GetService("TweenService"):Create(Content, TweenInfo.new(5, Enum.EasingStyl
 wait(5.1)
 INTRO.Visible = false
 INTRO.GroupTransparency = 0
-repeat wait() until game:IsLoaded() and game.Players.LocalPlayer
-
--- ====== Cheese Escape Locator + Rainbow FPS ======
+-- ====== Cheese Escape Locator + Rainbow FPS (Không cần key) ======
 local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
-local TweenService = game:GetService("TweenService")
 local lp = Players.LocalPlayer
 pcall(function() setfpscap(120) end)
 
@@ -322,51 +318,73 @@ task.spawn(function()
 end)
 
 -- FPS counter
-local frameCount = 0
-local lastUpdate = tick()
+local frameCount, lastUpdate = 0, tick()
 RunService.RenderStepped:Connect(function()
-    frameCount = frameCount + 1
+    frameCount += 1
     local now = tick()
     if now - lastUpdate >= 1 then
         local fps = math.floor(frameCount / (now - lastUpdate))
         fpsLabel.Text = "FPS: "..fps
-        frameCount = 0
-        lastUpdate = now
+        frameCount, lastUpdate = 0, now
     end
 end)
 
--- ===== Locator GUI =====
+-- ====== Locator GUI (không key) ======
 local locatorGui = Instance.new("ScreenGui")
 locatorGui.Name = "LocatorGUI"
 locatorGui.ResetOnSpawn = false
 locatorGui.Parent = lp:WaitForChild("PlayerGui")
+locatorGui.Enabled = true
 
--- Khung chính
-local locFrame = Instance.new("Frame")
-locFrame.Size = UDim2.new(0,200,0,150)
-locFrame.Position = UDim2.new(0,10,0,50)
+-- ====== Nút bật/tắt UI ======
+local toggleUiBtn = Instance.new("TextButton")
+toggleUiBtn.Size = UDim2.new(0,120,0,40)
+toggleUiBtn.Position = UDim2.new(0,10,0,50) -- dưới FPS
+toggleUiBtn.Text = "Show Locator UI"
+toggleUiBtn.BackgroundColor3 = Color3.fromRGB(50,50,50)
+toggleUiBtn.TextColor3 = Color3.new(1,1,1)
+toggleUiBtn.TextScaled = true
+toggleUiBtn.Parent = fpsGui
+
+local uiVisible = true
+toggleUiBtn.MouseButton1Click:Connect(function()
+    uiVisible = not uiVisible
+    locatorGui.Enabled = uiVisible
+    toggleUiBtn.Text = uiVisible and "Hide Locator UI" or "Show Locator UI"
+end)
+
+-- Frame chính
+local locFrame = Instance.new("Frame", locatorGui)
+locFrame.Size = UDim2.new(0,450,0,250)
+locFrame.Position = UDim2.new(0.5,0,0.5,0)
+locFrame.AnchorPoint = Vector2.new(0.5,0.5)
+locFrame.BackgroundColor3 = Color3.fromRGB(30,30,30)
 locFrame.BackgroundTransparency = 0.3
-locFrame.BackgroundColor3 = Color3.fromRGB(40,40,40)
-locFrame.Active = true
-locFrame.Draggable = true
-locFrame.Parent = locatorGui
 
 local toggleBtn = Instance.new("TextButton", locFrame)
 toggleBtn.Size = UDim2.new(1,0,0,40)
 toggleBtn.Text = "Locator: OFF"
-toggleBtn.Font = Enum.Font.SourceSansBold
-toggleBtn.TextScaled = true
 toggleBtn.BackgroundColor3 = Color3.fromRGB(170,0,0)
 toggleBtn.TextColor3 = Color3.new(1,1,1)
+toggleBtn.TextScaled = true
 
 local cheeseLabel = Instance.new("TextLabel", locFrame)
 cheeseLabel.Size = UDim2.new(1,0,0,40)
-cheeseLabel.Position = UDim2.new(0,0,0,50)
+cheeseLabel.Position = UDim2.new(0,0,0,60)
 cheeseLabel.BackgroundTransparency = 1
 cheeseLabel.TextColor3 = Color3.fromRGB(255,255,0)
 cheeseLabel.TextScaled = true
 cheeseLabel.Font = Enum.Font.SourceSansBold
 cheeseLabel.Text = "Cheese: 0"
+
+local madeBy = Instance.new("TextLabel", locFrame)
+madeBy.Size = UDim2.new(1,0,0,30)
+madeBy.Position = UDim2.new(0,0,0,110)
+madeBy.BackgroundTransparency = 1
+madeBy.TextColor3 = Color3.fromRGB(200,200,200)
+madeBy.TextScaled = true
+madeBy.Font = Enum.Font.SourceSansBold
+madeBy.Text = "MADE BY Kenta"
 
 local targets = {
     {name="Cheese", color=Color3.fromRGB(255,255,0)},
@@ -375,7 +393,19 @@ local targets = {
 }
 
 local enabled = false
-local AUTO_COLLECT = true
+toggleBtn.MouseButton1Click:Connect(function()
+    enabled = not enabled
+    if enabled then
+        toggleBtn.Text="Locator: ON"
+        toggleBtn.BackgroundColor3=Color3.fromRGB(0,170,0)
+    else
+        toggleBtn.Text="Locator: OFF"
+        toggleBtn.BackgroundColor3=Color3.fromRGB(170,0,0)
+        for _,child in ipairs(locatorGui:GetChildren()) do
+            if child:IsA("BillboardGui") then child:Destroy() end
+        end
+    end
+end)
 
 local function getDistance(obj)
     if not lp.Character or not lp.Character:FindFirstChild("HumanoidRootPart") then return 0 end
@@ -393,7 +423,6 @@ local function createMarker(target,color)
     marker.Size = UDim2.new(0,100,0,20)
     marker.AlwaysOnTop = true
     marker.Adornee = target
-    marker.Name = "Marker"
 
     local text = Instance.new("TextLabel", marker)
     text.Size = UDim2.new(1,0,1,0)
@@ -406,39 +435,27 @@ local function createMarker(target,color)
     marker.Parent = locatorGui
 end
 
-toggleBtn.MouseButton1Click:Connect(function()
-    enabled = not enabled
-    if enabled then
-        toggleBtn.Text = "Locator: ON"
-        TweenService:Create(toggleBtn,TweenInfo.new(0.2),{BackgroundColor3=Color3.fromRGB(0,170,0)}):Play()
-    else
-        toggleBtn.Text = "Locator: OFF"
-        TweenService:Create(toggleBtn,TweenInfo.new(0.2),{BackgroundColor3=Color3.fromRGB(170,0,0)}):Play()
-        for _,child in ipairs(locatorGui:GetChildren()) do
-            if child:IsA("BillboardGui") then child:Destroy() end
-        end
-    end
-end)
-
 RunService.RenderStepped:Connect(function()
     if not enabled then return end
     cheeseLabel.Text = "Cheese: "..getCheeseCount()
 
     -- Xóa marker cũ
-    for _,child in ipairs(locatorGui:GetChildren()) do 
-        if child:IsA("BillboardGui") then child:Destroy() end 
+    for _,child in ipairs(locatorGui:GetChildren()) do
+        if child:IsA("BillboardGui") then child:Destroy() end
     end
 
-    -- Tạo marker và auto collect
+    local char = lp.Character
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+    if not hrp then return end
+
+    -- Lọc đối tượng trong bán kính 120m
     for _,obj in ipairs(workspace:GetDescendants()) do
         if obj:IsA("BasePart") then
-            for _,t in ipairs(targets) do
-                if string.find(obj.Name:lower(),t.name:lower()) then
-                    createMarker(obj,t.color)
-                    if AUTO_COLLECT and t.name:lower()=="cheese" then
-                        if lp.Character and lp.Character:FindFirstChild("HumanoidRootPart") then
-                            lp.Character.HumanoidRootPart.CFrame = CFrame.new(obj.Position + Vector3.new(0,3,0))
-                        end
+            local dist = (hrp.Position - obj.Position).Magnitude
+            if dist <= 120 then
+                for _,t in ipairs(targets) do
+                    if string.find(obj.Name:lower(),t.name:lower()) then
+                        createMarker(obj,t.color)
                     end
                 end
             end
