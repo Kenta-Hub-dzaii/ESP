@@ -4,10 +4,10 @@ until game:IsLoaded() and game.Players.LocalPlayer
 
 -- Danh sách các key hợp lệ
 local keys = {
-    ["keycuamay1"] = true,
-    ["keycuamay2"] = true,
-    ["keycuamay3"] = true,
-    ["keycuamay4"] = true
+    ["KentaHub_10dj29319rj"] = true,
+    ["KentaHub_10eu39dir2i"] = true,
+    ["KentaHub_1pf8fj3jf92"] = true,
+    ["KentaHub_10d9fjej3if"] = true
 }
 
 -- Kiểm tra xem Key có tồn taij và đúng không
